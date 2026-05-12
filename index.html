@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eskirgan So'zlar O'yini</title>
+    <!-- Google Fonts'dan Inter shriftini ulash -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        /* Umumiy dizayn: Gradient to'q ko'k fon */
+        body {
+            background: radial-gradient(circle at top, #003366, #000a1f);
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Bosh ekran dizayni */
+        #start-screen {
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 15px rgba(0, 168, 255, 0.4);
+            background: -webkit-linear-gradient(#fff, #a2d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 20px;
+            color: #b8c1ec;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #0052cc, #003d99);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 24px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            border-radius: 50px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px rgba(0, 82, 204, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 25px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 82, 204, 0.8);
+        }
+
+        /* O'yin ekrani dizayni */
+        #game-screen {
+            display: none;
+            width: 95%;
+            max-width: 1100px;
+            text-align: center;
+            padding: 20px 0;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        /* Yuqori panel (Sarlavha va Hisob) */
+        .header-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px 30px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-panel h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .score-board {
+            font-size: 22px;
+            font-weight: 800;
+            color: #00FF00;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+        }
+
+        /* Kartochkalar (Shisha effekti va 3D) */
+        .card {
+            background: linear-gradient(135deg, rgba(0, 64, 128, 0.8), rgba(0, 34, 68, 0.9));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 800;
+            color: #ffffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(to right, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0) 100%);
+            transform: skewX(-25deg);
+            transition: all 0.5s;
+        }
+
+        .card:hover::before {
+            left: 150%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.5), 0 0 15px rgba(0, 168, 255, 0.4);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .card.disabled {
+            background: #1a1a2e;
+            border-color: #2a2a4a;
+            color: #4a4a6a;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .card.disabled::before {
+            display: none;
+        }
+
+        /* Modal oyna dizayni (Savol chiqadigan joy) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 5, 20, 0.85);
+            backdrop-filter: blur(8px); /* Orqa fonni xiralashtirish */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #001f3f, #001122);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 50px;
+            text-align: center;
+            min-width: 450px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.8), 0 0 30px rgba(0, 120, 255, 0.2);
+            animation: scaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .word-display {
+            font-size: 48px;
+            margin-bottom: 40px;
+            font-weight: 800;
+            color: #e0e7ff;
+            letter-spacing: 1px;
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+        }
+
+        .option-btn {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #FF851B, #e67300);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 22px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            flex: 1;
+            transition: all 0.2s;
+            box-shadow: 0 5px 15px rgba(255, 133, 27, 0.3);
+        }
+
+        .option-btn.arxaik {
+            background: linear-gradient(135deg, #2ECC40, #22992f);
+            box-shadow: 0 5px 15px rgba(46, 204, 64, 0.3);
+        }
+
+        .option-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* Natija xabari */
+        #result-msg {
+            font-size: 32px;
+            font-weight: 800;
+            margin-top: 30px;
+            height: 40px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .correct { color: #00FF00; text-shadow: 0 0 15px rgba(0,255,0,0.5); }
+        .incorrect { color: #FF4136; text-shadow: 0 0 15px rgba(255,65,54,0.5); }
+
+        /* Animatsiyalar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Bosh ekran -->
+    <div id="start-screen">
+        <h1>Tarixiy va Arxaik So'zlar</h1>
+        <p class="subtitle">O'z bilimingizni Bamboozle uslubida sinab ko'ring!</p>
+        <button class="start-btn" onclick="startGame()">O'yinni boshlash</button>
+    </div>
+
+    <!-- O'yin ekrani -->
+    <div id="game-screen">
+        <div class="header-panel">
+            <h2>Mavzu: Eskirgan so'zlar qatlami</h2>
+            <div class="score-board">To'g'ri javoblar: <span id="score-count">0</span> / 24</div>
+        </div>
+        <div class="grid-container" id="grid">
+            <!-- Kartochkalar -->
+        </div>
+    </div>
+
+    <!-- Savol chiqadigan Modal oyna -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <div class="word-display" id="current-word">So'z</div>
+            <div class="options-container">
+                <button class="option-btn" onclick="checkAnswer('Tarixiy')">Tarixiy</button>
+                <button class="option-btn arxaik" onclick="checkAnswer('Arxaik')">Arxaik</button>
+            </div>
+            <div id="result-msg"></div>
+        </div>
+    </div>
+
+    <script>
+        const wordList = [
+            { word: "Xoqon", type: "Tarixiy" },
+            { word: "Bitig", type: "Arxaik" },
+            { word: "Mingboshi", type: "Tarixiy" },
+            { word: "Ulus", type: "Arxaik" },
+            { word: "Amir", type: "Tarixiy" },
+            { word: "Dudoq", type: "Arxaik" },
+            { word: "Yasovul", type: "Tarixiy" },
+            { word: "Yovqat", type: "Arxaik" },
+            { word: "Qozikalon", type: "Tarixiy" },
+            { word: "Mujgon", type: "Arxaik" },
+            { word: "Ellikboshi", type: "Tarixiy" },
+            { word: "Aylamoq", type: "Arxaik" },
+            { word: "Dodxoh", type: "Tarixiy" },
+            { word: "Visol", type: "Arxaik" },
+            { word: "Navkar", type: "Tarixiy" },
+            { word: "Ayo", type: "Arxaik" },
+            { word: "Xon", type: "Tarixiy" },
+            { word: "Inju", type: "Arxaik" },
+            { word: "Sipoh", type: "Tarixiy" },
+            { word: "Usruk", type: "Arxaik" },
+            { word: "Qo'rboshi", type: "Tarixiy" },
+            { word: "Tavg'och", type: "Arxaik" },
+            { word: "Vaziri a'zam", type: "Tarixiy" },
+            { word: "Sayin", type: "Arxaik" }
+        ];
+
+        let currentCardIndex = null;
+        let score = 0;
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+            createBoard();
+        }
+
+        function createBoard() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+
+            for (let i = 0; i < 24; i++) {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.innerText = i + 1;
+                card.onclick = () => openModal(i, card);
+                grid.appendChild(card);
+            }
+        }
+
+        function openModal(index, cardElement) {
+            if (cardElement.classList.contains('disabled')) return;
+
+            currentCardIndex = index;
+            document.getElementById('current-word').innerText = wordList[index].word;
+
+            const resultMsg = document.getElementById('result-msg');
+            resultMsg.style.opacity = '0'; // Yozuvni yashirish
+
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        function checkAnswer(selectedType) {
+            const correctType = wordList[currentCardIndex].type;
+            const resultMsg = document.getElementById('result-msg');
+            const scoreCount = document.getElementById('score-count');
+
+            resultMsg.style.opacity = '1'; // Yozuvni ko'rsatish
+
+            if (selectedType === correctType) {
+                resultMsg.innerText = "To'g'ri! ✅";
+                resultMsg.className = "correct";
+                score++;
+                scoreCount.innerText = score;
+            } else {
+                resultMsg.innerText = "Xato! ❌";
+                resultMsg.className = "incorrect";
+            }
+
+            const cards = document.getElementsByClassName('card');
+            cards[currentCardIndex].classList.add('disabled');
+
+            setTimeout(() => {
+                document.getElementById('modal').style.display = 'none';
+            }, 1200); // 1.2 soniyadan keyin avtomatik yopiladi
+        }
+    </script>
+</body>
+</html>
